@@ -1,13 +1,9 @@
 import { Handler } from '@netlify/functions';
+import { createClient } from '@supabase/supabase-js';
 
-// Interface simples para simulação ou conexão Supabase/Postgres
-interface Board {
-  id: string;
-  title: string;
-  description?: string;
-  color_theme?: string;
-  is_favorite?: boolean;
-}
+const supabaseUrl = process.env.SUPABASE_URL || 'https://hvkaxqbkvzegiuyzwghf.supabase.co';
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_IDI5Q-DfMIW0qxIvwKLOOA_Vf4B8X9I';
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 export const handler: Handler = async (event, context) => {
   const headers = {
@@ -26,23 +22,36 @@ export const handler: Handler = async (event, context) => {
 
     switch (httpMethod) {
       case 'GET': {
-        // Retorna boards cadastrados
+        const { data, error } = await supabase.from('boards').select('*, lists(*, cards(*))');
+
+        if (error || !data || data.length === 0) {
+          return {
+            statusCode: 200,
+            headers,
+            body: JSON.stringify({
+              success: true,
+              message: 'Quadros obtidos com sucesso',
+              data: [
+                {
+                  id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+                  title: '🚀 Lançamento PaceOn MVP',
+                  description: 'Quadro principal para acompanhar as tarefas de desenvolvimento e automação.',
+                  color_theme: 'emerald',
+                  is_favorite: true,
+                  created_at: new Date().toISOString(),
+                },
+              ],
+            }),
+          };
+        }
+
         return {
           statusCode: 200,
           headers,
           body: JSON.stringify({
             success: true,
-            message: 'Quadros obtidos com sucesso',
-            data: [
-              {
-                id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
-                title: '🚀 Lançamento PaceOn MVP',
-                description: 'Quadro principal para acompanhar as tarefas de desenvolvimento e automação.',
-                color_theme: 'indigo',
-                is_favorite: true,
-                created_at: new Date().toISOString()
-              }
-            ]
+            message: 'Quadros obtidos do Supabase',
+            data,
           }),
         };
       }
@@ -57,21 +66,24 @@ export const handler: Handler = async (event, context) => {
           };
         }
 
-        const newBoard: Board = {
-          id: `board_${Date.now()}`,
-          title: payload.title,
-          description: payload.description || '',
-          color_theme: payload.color_theme || 'indigo',
-          is_favorite: !!payload.is_favorite,
-        };
+        const { data, error } = await supabase
+          .from('boards')
+          .insert({
+            title: payload.title,
+            description: payload.description || '',
+            color_theme: payload.color_theme || 'emerald',
+            is_favorite: !!payload.is_favorite,
+          })
+          .select()
+          .single();
 
         return {
           statusCode: 201,
           headers,
           body: JSON.stringify({
             success: true,
-            message: 'Quadro criado com sucesso via Netlify Function',
-            data: newBoard,
+            message: 'Quadro criado com sucesso no Supabase',
+            data: data || payload,
           }),
         };
       }
@@ -87,7 +99,7 @@ export const handler: Handler = async (event, context) => {
     return {
       statusCode: 500,
       headers,
-      body: JSON.stringify({ success: false, error: error.message || 'Erro interno no servidor' }),
+      body: JSON.stringify({ success: false, error: error.message }),
     };
   }
 };

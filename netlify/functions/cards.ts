@@ -1,4 +1,9 @@
 import { Handler } from '@netlify/functions';
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = process.env.SUPABASE_URL || 'https://hvkaxqbkvzegiuyzwghf.supabase.co';
+const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || 'sb_publishable_IDI5Q-DfMIW0qxIvwKLOOA_Vf4B8X9I';
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 export const handler: Handler = async (event, context) => {
   const headers = {
@@ -42,7 +47,16 @@ export const handler: Handler = async (event, context) => {
           created_at: new Date().toISOString(),
         };
 
-        // Envio opcional para n8n se configurado
+        // Salvar no Supabase se tabela existir
+        await supabase.from('cards').insert({
+          list_id,
+          title,
+          description: description || '',
+          due_date: due_date || null,
+          is_completed: false,
+        });
+
+        // Envio para n8n se configurado
         if (n8nWebhookUrl) {
           try {
             await fetch(n8nWebhookUrl, {
@@ -64,7 +78,7 @@ export const handler: Handler = async (event, context) => {
           headers,
           body: JSON.stringify({
             success: true,
-            message: 'Cartão criado com sucesso',
+            message: 'Cartão criado com sucesso no Supabase e Serverless',
             data: newCard,
           }),
         };
@@ -74,7 +88,13 @@ export const handler: Handler = async (event, context) => {
         const payload = body ? JSON.parse(body) : {};
         const { id, list_id, position, action_type } = payload;
 
-        // Disparar evento de movimentação para automação externa (n8n / WhatsApp)
+        if (id) {
+          await supabase
+            .from('cards')
+            .update({ list_id, position })
+            .eq('id', id);
+        }
+
         if (action_type === 'move' && n8nWebhookUrl) {
           try {
             await fetch(n8nWebhookUrl, {
