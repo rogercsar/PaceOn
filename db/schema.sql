@@ -77,7 +77,18 @@ CREATE TABLE IF NOT EXISTS checklist_items (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 7. Table: Quick Notes (Modulo de Notas de Apoio)
+-- 7. Table: Attachments (Upload de Arquivos nos Fluxos)
+CREATE TABLE IF NOT EXISTS attachments (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    card_id UUID REFERENCES cards(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    size INTEGER NOT NULL,
+    file_type VARCHAR(100) NOT NULL,
+    url TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 8. Table: Quick Notes (Modulo de Notas de Apoio)
 CREATE TABLE IF NOT EXISTS notes (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     board_id UUID REFERENCES boards(id) ON DELETE CASCADE,
@@ -90,7 +101,7 @@ CREATE TABLE IF NOT EXISTS notes (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- 8. Table: Webhooks & Automations Log (n8n & WhatsApp)
+-- 9. Table: Webhooks & Automations Log (n8n & WhatsApp)
 CREATE TABLE IF NOT EXISTS automation_logs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     event_type VARCHAR(100) NOT NULL,
@@ -105,4 +116,5 @@ CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
 CREATE INDEX IF NOT EXISTS idx_lists_board_id ON lists(board_id);
 CREATE INDEX IF NOT EXISTS idx_cards_list_id ON cards(list_id);
 CREATE INDEX IF NOT EXISTS idx_checklist_items_card_id ON checklist_items(card_id);
+CREATE INDEX IF NOT EXISTS idx_attachments_card_id ON attachments(card_id);
 CREATE INDEX IF NOT EXISTS idx_notes_board_id ON notes(board_id);

@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Label, ChecklistItem } from '../../types';
+import { Card, Label, ChecklistItem, Attachment } from '../../types';
 import { Modal } from '../UI/Modal';
 import { LabelPicker } from './LabelPicker';
 import { ChecklistSection } from './ChecklistSection';
+import { AttachmentSection } from './AttachmentSection';
 import { DueDateBadge } from './DueDateBadge';
 import { sendWhatsAppNotification } from '../../services/whatsappService';
 import { triggerN8nWebhook } from '../../services/webhookService';
@@ -32,6 +33,7 @@ export const CardModal: React.FC<CardModalProps> = ({
   const [dueDate, setDueDate] = useState(card.due_date ? card.due_date.split('T')[0] : '');
   const [selectedLabels, setSelectedLabels] = useState<Label[]>(card.labels || []);
   const [checklist, setChecklist] = useState<ChecklistItem[]>(card.checklist || []);
+  const [attachments, setAttachments] = useState<Attachment[]>(card.attachments || []);
   const [isSendingNotification, setIsSendingNotification] = useState(false);
   const [notificationStatus, setNotificationStatus] = useState<string | null>(null);
 
@@ -42,6 +44,7 @@ export const CardModal: React.FC<CardModalProps> = ({
       setDueDate(card.due_date ? card.due_date.split('T')[0] : '');
       setSelectedLabels(card.labels || []);
       setChecklist(card.checklist || []);
+      setAttachments(card.attachments || []);
       setNotificationStatus(null);
     }
   }, [card]);
@@ -54,6 +57,7 @@ export const CardModal: React.FC<CardModalProps> = ({
       due_date: dueDate ? new Date(dueDate).toISOString() : null,
       labels: selectedLabels,
       checklist: checklist,
+      attachments: attachments,
     };
 
     onUpdateCard(updatedCard);
@@ -142,6 +146,13 @@ export const CardModal: React.FC<CardModalProps> = ({
 
         {/* Checklists */}
         <ChecklistSection checklist={checklist} onUpdateChecklist={setChecklist} />
+
+        {/* Attachments Upload Section */}
+        <AttachmentSection
+          cardId={card.id}
+          attachments={attachments}
+          onUpdateAttachments={setAttachments}
+        />
 
         {/* External Triggers (n8n / WhatsApp) */}
         <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '14px' }}>

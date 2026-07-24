@@ -18,6 +18,16 @@ export interface ChecklistItem {
   is_completed: boolean;
 }
 
+export interface Attachment {
+  id: string;
+  card_id?: string;
+  name: string;
+  size: number;
+  type: string;
+  url: string;
+  created_at: string;
+}
+
 export interface Card {
   id: string;
   list_id: string;
@@ -28,6 +38,7 @@ export interface Card {
   is_completed?: boolean;
   labels: Label[];
   checklist: ChecklistItem[];
+  attachments?: Attachment[];
   created_at: string;
 }
 
@@ -56,6 +67,7 @@ export interface QuickNote {
   content: string;
   category: 'general' | 'ideas' | 'documentation' | 'todo';
   pinned: boolean;
+  attachments?: Attachment[];
   created_at: string;
 }
 

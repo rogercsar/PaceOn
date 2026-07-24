@@ -2,7 +2,7 @@ import React from 'react';
 import { Card } from '../../types';
 import { Draggable } from '@hello-pangea/dnd';
 import { DueDateBadge } from '../CardModal/DueDateBadge';
-import { CheckSquare, AlignLeft } from 'lucide-react';
+import { CheckSquare, AlignLeft, Paperclip } from 'lucide-react';
 
 interface CardItemProps {
   card: Card;
@@ -13,6 +13,7 @@ interface CardItemProps {
 export const CardItem: React.FC<CardItemProps> = ({ card, index, onSelectCard }) => {
   const completedChecklistCount = card.checklist?.filter((i) => i.is_completed).length || 0;
   const totalChecklistCount = card.checklist?.length || 0;
+  const attachmentCount = card.attachments?.length || 0;
 
   return (
     <Draggable draggableId={card.id} index={index}>
@@ -46,6 +47,12 @@ export const CardItem: React.FC<CardItemProps> = ({ card, index, onSelectCard })
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem' }}>
                   <CheckSquare size={13} color={completedChecklistCount === totalChecklistCount ? 'var(--accent-emerald)' : 'var(--text-muted)'} />
                   <span>{completedChecklistCount}/{totalChecklistCount}</span>
+                </div>
+              )}
+              {attachmentCount > 0 && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'var(--primary)' }}>
+                  <Paperclip size={13} />
+                  <span>{attachmentCount}</span>
                 </div>
               )}
             </div>
